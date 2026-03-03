@@ -1,0 +1,56 @@
+package handlers
+
+import (
+	// "github.com/gin-gonic/gin"
+	"fmt"
+	"groupie-tracker/api"
+	"net/http"
+	"encoding/json"
+	"groupie-tracker/models"
+	"strings"
+)
+
+func GetArtists(w http.ResponseWriter, r *http.Request) {
+	url := "https://groupietrackers.herokuapp.com/api/artists"
+
+	var artists []models.Artist
+	if err := api.FetchJson(url, &artists); err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+json.NewEncoder(w).Encode(artists)}
+
+
+func GetArtistById(w http.ResponseWriter, r *http.Request) {
+	id := strings.TrimPrefix(r.URL.Path, "/artists/")
+
+	fmt.Println(r.URL.Path)
+	url := "https://groupietrackers.herokuapp.com/api/artists"
+	var artists []models.Artist
+	api.FetchJson(url, &artists)
+
+	for _, a := range artists {
+		if fmt.Sprint(a.ID) == id {
+
+			var rel models.Relation
+			api.FetchJson(a.RelationsURL, &rel)
+
+			full := models.FullArtists{
+				ID:             a.ID,
+				Name:           a.Name,
+				Image:          a.Image,
+				Members:        a.Members,
+				CreationDate:   a.CreationDate,
+				FirstAlbum:     a.FirstAlbum,
+				DatesLocations: rel.DatesLocations,
+			}
+
+			w.Header().Set("Content-Type", "application/json")
+			json.NewEncoder(w).Encode(full)
+			return
+		}
+	}
+
+	http.Error(w, "Artist not found", http.StatusNotFound)
+}
