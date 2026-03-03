@@ -1,36 +1,37 @@
 package main
 
+import (
+	// "github.com/gin-gonic/gin"
+	"groupie-tracker/handlers"
+	"net/http"
+)
 
-type Artist struct {
-	ID           int      `json:"id"`
-	Image        string   `json:"image"`
-	Name         string   `json:"name"`
-	Members      []string `json:"members"`
-	CreationDate int      `json:"creationDate"`
-	FirstAlbum   string   `json:"firstAlbum"`
-	LocationsURL string   `json:"locations"`
-	DatesURL     string   `json:"concertDates"`
-	RelationsURL string   `json:"relations"`
-}
+func CORSMiddleware(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 
-type Relation struct {
-	ID             int                 `json:"id"`
-	DatesLocations map[string][]string `json:"datesLocations"`
-}
+		w.Header().Set("Access-Control-Allow-Origin", "*")
+		w.Header().Set("Access-Control-Allow-Credentials", "true")
+		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
+		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
 
-type FullArtists struct{
-	ID           int      `json:"id"`
-	Image        string   `json:"image"`
-	Name         string   `json:"name"`
-	Members      []string `json:"members"`
-	CreationDate int      `json:"creationDate"`
-	FirstAlbum   string   `json:"firstAlbum"`
-	LocationsURL string   `json:"locations"`
-	DatesURL     string   `json:"concertDates"`
-	RelationsURL string   `json:"relations"`
-	DatesLocations map[string][]string `json:"datesLocations"`
+		// Handle preflight request
+		if r.Method == http.MethodOptions {
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
+
+		next.ServeHTTP(w, r)
+	})
 }
 
 func main() {
+	// r := gin.Default()
+	mux := http.NewServeMux()
 
+	Handler := CORSMiddleware(mux)
+	
+	mux.HandleFunc("/artists", handlers.GetArtists)
+	mux.HandleFunc("/artists/", handlers.GetArtistById)
+
+http.ListenAndServe(":8080", Handler)
 }
