@@ -29,3 +29,7 @@ type FullArtists struct{
 	RelationsURL string   `json:"relations"`
 	DatesLocations map[string][]string `json:"datesLocations"`
 }
+
+type IndexRelation struct {
+	Index []Relation `json:"index"`
+}
