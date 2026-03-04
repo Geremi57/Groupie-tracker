@@ -1,9 +1,9 @@
 package main
 
 import (
-	// "github.com/gin-gonic/gin"
 	"groupie-tracker/handlers"
 	"net/http"
+	"log"
 )
 
 func CORSMiddleware(next http.Handler) http.Handler {
@@ -25,13 +25,15 @@ func CORSMiddleware(next http.Handler) http.Handler {
 }
 
 func main() {
-	// r := gin.Default()
 	mux := http.NewServeMux()
 
-	Handler := CORSMiddleware(mux)
-	
 	mux.HandleFunc("/artists", handlers.GetArtists)
 	mux.HandleFunc("/artists/", handlers.GetArtistById)
 
-http.ListenAndServe(":8080", Handler)
+	fs := http.FileServer(http.Dir("./ui"))
+	mux.Handle("/", fs)
+
+	Handler := CORSMiddleware(mux)
+	log.Println("Server running on http://localhost:8080")
+	log.Fatal(http.ListenAndServe(":8080", Handler))
 }
