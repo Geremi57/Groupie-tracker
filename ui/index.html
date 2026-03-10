@@ -479,6 +479,8 @@
             showLoading();
             try {
                 const fullArtist = await fetchArtistDetails(artistId);
+                                console.log(fullArtist)
+
                 if (!fullArtist) throw new Error('Failed to load artist details');
 
                 let content = `
@@ -496,6 +498,8 @@
                                 <button class="filter-btn ${activeDetailFilter === 'members' ? 'active' : ''}" onclick="filterDetail('members', ${artistId})">Members</button>
                                 <button class="filter-btn ${activeDetailFilter === 'locations' ? 'active' : ''}" onclick="filterDetail('locations', ${artistId})">Locations</button>
                                 <button class="filter-btn ${activeDetailFilter === 'dates' ? 'active' : ''}" onclick="filterDetail('dates', ${artistId})">Dates</button>
+                                <button class="filter-btn ${activeDetailFilter === 'concerts' ? 'active' : ''}" onclick="filterDetail('concerts', ${artistId})">Concert</button>
+
                             </div>
                         </div>
                     </div>
@@ -520,8 +524,8 @@
                         <div class="detail-section">
                             <h3>Tour Locations</h3>
                             <div class="detail-grid">
-                                ${Object.keys(fullArtist.datesLocations || {}).map(loc => `
-                                    <div class="detail-item">${formatLocation(loc)}</div>
+                                ${fullArtist.locations.map(loc => `
+                                    <div class="detail-item">${loc}</div>
                                 `).join('')}
                             </div>
                         </div>
@@ -531,22 +535,38 @@
                 if (activeDetailFilter === 'dates' || activeDetailFilter === 'all') {
                     content += `
                         <div class="detail-section">
-                            <h3>Tour Dates by Location</h3>
-                            ${Object.entries(fullArtist.datesLocations || {}).map(([location, dates]) => `
-                                <div class="location-group">
-                                    <div class="location-name">${formatLocation(location)}</div>
+                            <h3>Tour Dates</h3>
+                            ${fullArtist.dates.map(dates => `
                                     <div>
-                                        ${dates.map(date => `
-                                            <span class="date-badge">${date}</span>
-                                        `).join('')}
+                                        
+                                            <span class="date-badge">${dates}</span>
                                     </div>
-                                </div>
                             `).join('')}
                         </div>
                     `;
                 }
 
+                if (activeDetailFilter === 'concerts' || activeDetailFilter === 'all') {
+	                    content += `
+	                        <div class="detail-section">
+	                            <h3>Tour Dates by Location</h3>
+	                            ${Object.entries(fullArtist.datesLocations || {}).map(([location, dates]) => `
+	                                <div class="location-group">
+	                                    <div class="location-name">${formatLocation(location)}</div>
+	                                    <div>
+	                                        ${dates.map(date => `
+	                                            <span class="date-badge">${date}</span>
+	                                        `).join('')}
+	                                    </div>
+	                                </div>
+	                            `).join('')}
+	                        </div>
+	                    `;
+	                }
+	
+
                 detailView.innerHTML = content;
+                console.log(fullArtist)
                 showArtistDetail();
             } catch (err) {
                 showError('Error loading artist details');
