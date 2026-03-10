@@ -35,18 +35,27 @@ func GetArtistById(w http.ResponseWriter, r *http.Request) {
 			var rel models.Relation
 			api.FetchJson(a.RelationsURL, &rel)
 
-			full := models.FullArtists{
-				ID:             a.ID,
-				Name:           a.Name,
-				Image:          a.Image,
-				Members:        a.Members,
-				CreationDate:   a.CreationDate,
-				FirstAlbum:     a.FirstAlbum,
+			var loc models.Locations
+			api.FetchJson(a.LocationsURL, &loc)
+
+			var dates models.Dates
+			api.FetchJson(a.DatesURL, &dates)
+			
+			full := models.FullArtist{
+				ID: a.ID,
+				Name: a.Name,
+				Image: a.Image,
+				Members: a.Members,
+				CreationDate: a.CreationDate,
+				FirstAlbum: a.FirstAlbum,
+				Locations: loc.Locations,
+				Dates: dates.Dates,
 				DatesLocations: rel.DatesLocations,
 			}
 
 			w.Header().Set("Content-Type", "application/json")
 			json.NewEncoder(w).Encode(full)
+			fmt.Println(dates, rel)
 			return
 		}
 	}
