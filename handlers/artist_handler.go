@@ -32,8 +32,14 @@ func GetArtistById(w http.ResponseWriter, r *http.Request) {
 	for _, a := range artists {
 		if fmt.Sprint(a.ID) == id {
 
+			makeChan := make(chan bool)
 			var rel models.Relation
-			api.FetchJson(a.RelationsURL, &rel)
+
+
+			go func() {
+				api.FetchJson(a.RelationsURL, &rel)
+				makeChan <- true
+			}()
 
 			var loc models.Locations
 			api.FetchJson(a.LocationsURL, &loc)
@@ -41,6 +47,9 @@ func GetArtistById(w http.ResponseWriter, r *http.Request) {
 			var dates models.Dates
 			api.FetchJson(a.DatesURL, &dates)
 			
+			<- makeChan
+
+
 			full := models.FullArtist{
 				ID: a.ID,
 				Name: a.Name,
