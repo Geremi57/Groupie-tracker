@@ -26,12 +26,12 @@ func GetArtistById(w http.ResponseWriter, r *http.Request) {
 	id := strings.TrimPrefix(r.URL.Path, "/artists/")
 	start:= time.Now()
 	fmt.Println(r.URL.Path)
-	url := "https://groupietrackers.herokuapp.com/api/artists"
-	var artists []models.Artist
-	api.FetchJson(url, &artists)
+	url := "https://groupietrackers.herokuapp.com/api/artists/" + id
+	var a models.Artist
+	api.FetchJson(url, &a)
 
-	for _, a := range artists {
-		if fmt.Sprint(a.ID) == id {
+	// for _, a := range artists {
+		// if fmt.Sprint(a.ID) == id {
 
 			makeChan := make(chan bool)
 			var rel models.Relation
@@ -74,8 +74,8 @@ func GetArtistById(w http.ResponseWriter, r *http.Request) {
 			json.NewEncoder(w).Encode(full)
 			fmt.Println(dates, rel)
 			return
-		}
-	}
+		// }
+	// }
 
 	http.Error(w, "Artist not found", http.StatusNotFound)
 }
