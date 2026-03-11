@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"groupie-tracker/models"
 	"strings"
+	"time"
 )
 
 func GetArtists(w http.ResponseWriter, r *http.Request) {
@@ -23,7 +24,7 @@ func GetArtists(w http.ResponseWriter, r *http.Request) {
 
 func GetArtistById(w http.ResponseWriter, r *http.Request) {
 	id := strings.TrimPrefix(r.URL.Path, "/artists/")
-
+	start:= time.Now()
 	fmt.Println(r.URL.Path)
 	url := "https://groupietrackers.herokuapp.com/api/artists"
 	var artists []models.Artist
@@ -53,8 +54,8 @@ func GetArtistById(w http.ResponseWriter, r *http.Request) {
 			}()
 
 			<- makeChan
-			
-
+			<- makeChan
+			<- makeChan
 
 
 			full := models.FullArtist{
@@ -68,7 +69,7 @@ func GetArtistById(w http.ResponseWriter, r *http.Request) {
 				Dates: dates.Dates,
 				DatesLocations: rel.DatesLocations,
 			}
-
+			fmt.Println("time taken: ", time.Since(start))
 			w.Header().Set("Content-Type", "application/json")
 			json.NewEncoder(w).Encode(full)
 			fmt.Println(dates, rel)
